@@ -178,6 +178,14 @@ namespace SingBoxMerger
     </Style>
 
     <!-- TextBox -->
+    <ContextMenu x:Key=""Theme.TextBoxContextMenu"">
+        <MenuItem Header=""剪切"" Command=""ApplicationCommands.Cut"" InputGestureText=""Ctrl+X""/>
+        <MenuItem Header=""复制"" Command=""ApplicationCommands.Copy"" InputGestureText=""Ctrl+C""/>
+        <MenuItem Header=""粘贴"" Command=""ApplicationCommands.Paste"" InputGestureText=""Ctrl+V""/>
+        <Separator/>
+        <MenuItem Header=""全选"" Command=""ApplicationCommands.SelectAll"" InputGestureText=""Ctrl+A""/>
+    </ContextMenu>
+
     <Style TargetType=""{x:Type TextBox}"">
         <Setter Property=""Background"" Value=""{DynamicResource Theme.Surface}""/>
         <Setter Property=""Foreground"" Value=""{DynamicResource Theme.TextPrimary}""/>
@@ -190,6 +198,7 @@ namespace SingBoxMerger
         <Setter Property=""VerticalContentAlignment"" Value=""Center""/>
         <Setter Property=""FocusVisualStyle"" Value=""{x:Null}""/>
         <Setter Property=""SnapsToDevicePixels"" Value=""True""/>
+        <Setter Property=""ContextMenu"" Value=""{StaticResource Theme.TextBoxContextMenu}""/>
         <Setter Property=""Template"">
             <Setter.Value>
                 <ControlTemplate TargetType=""{x:Type TextBox}"">
