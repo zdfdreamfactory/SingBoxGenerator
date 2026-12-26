@@ -22,6 +22,24 @@ jobs:
         shell: pwsh
         run: powershell -ExecutionPolicy Bypass -File build.ps1 -Bump none
 
+      - name: Download official sing-box for config validation
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $json = gh api repos/SagerNet/sing-box/releases/latest
+          $rel = $json | ConvertFrom-Json
+          $asset = $rel.assets | Where-Object { $_.name -match '^sing-box-.*-windows-amd64\.zip$' } | Select-Object -First 1
+          if (-not $asset) { throw 'Could not find windows-amd64 asset in latest SagerNet/sing-box release.' }
+          Write-Host "Downloading $($asset.name) ($($rel.tag_name))..."
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile 'sing-box.zip'
+          Expand-Archive -Path 'sing-box.zip' -DestinationPath 'sb-tmp' -Force
+          $sbExe = Get-ChildItem -Path 'sb-tmp' -Recurse -Filter 'sing-box.exe' | Select-Object -First 1
+          if (-not $sbExe) { throw 'sing-box.exe not found inside archive.' }
+          Copy-Item -LiteralPath $sbExe.FullName -Destination 'sing-box.exe' -Force
+          Remove-Item -Path 'sing-box.zip', 'sb-tmp' -Recurse -Force
+          .\sing-box.exe version
+
       - name: Run built-in self-test suite
         shell: pwsh
         run: |
