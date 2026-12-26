@@ -1,0 +1,25 @@
+# Build outputs & third-party binaries
+*.exe
+*.dll
+*.pdb
+
+# Local runtime state & personal configs (never commit!)
+settings.json
+nodes-saved.json
+rule-overrides.json
+rules-catalog.json
+*.log
+*.bak
+*.tmp
+
+# Generated outputs & caches
+output/
+rulesets/
+scratch/
+backup-*/
+
+# IDE & OS metadata
+.vs/
+*.user
+Thumbs.db
+Desktop.ini
