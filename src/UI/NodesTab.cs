@@ -428,9 +428,9 @@ namespace SingBoxMerger
             miShare.Click += (s, e) => ShareSelectedNodes();
             var miCopyUri = new MenuItem { Header = "复制分享链接" };
             miCopyUri.Click += (s, e) => CopySelectedNodeUris();
-            var miEdit = new MenuItem { Header = "编辑节点" };
+            var miEdit = new MenuItem { Header = "编辑节点", InputGestureText = "Enter" };
             miEdit.Click += (s, e) => EditSelectedNode();
-            var miDelete = new MenuItem { Header = "删除选中节点" };
+            var miDelete = new MenuItem { Header = "删除选中节点", InputGestureText = "Del", Foreground = UiTheme.RedText };
             miDelete.Click += (s, e) => DeleteSelectedNodes();
             ctxMenu.Items.Add(miShare);
             ctxMenu.Items.Add(miCopyUri);

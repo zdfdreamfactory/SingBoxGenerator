@@ -781,6 +781,121 @@ namespace SingBoxMerger
         </Setter>
     </Style>
 
+    <!-- ContextMenu / MenuItem / Separator (Sage Slate & 5-Theme Aware) -->
+    <Style TargetType=""{x:Type ContextMenu}"">
+        <Setter Property=""Background"" Value=""{DynamicResource Theme.Surface}""/>
+        <Setter Property=""Foreground"" Value=""{DynamicResource Theme.TextPrimary}""/>
+        <Setter Property=""BorderBrush"" Value=""{DynamicResource Theme.Border}""/>
+        <Setter Property=""BorderThickness"" Value=""1""/>
+        <Setter Property=""Padding"" Value=""4""/>
+        <Setter Property=""HasDropShadow"" Value=""False""/>
+        <Setter Property=""SnapsToDevicePixels"" Value=""True""/>
+        <Setter Property=""Template"">
+            <Setter.Value>
+                <ControlTemplate TargetType=""{x:Type ContextMenu}"">
+                    <Border Margin=""6""
+                            Background=""{TemplateBinding Background}""
+                            BorderBrush=""{TemplateBinding BorderBrush}""
+                            BorderThickness=""{TemplateBinding BorderThickness}""
+                            CornerRadius=""8""
+                            Padding=""{TemplateBinding Padding}""
+                            SnapsToDevicePixels=""True"">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius=""14"" ShadowDepth=""3"" Opacity=""0.16"" Color=""#000000""/>
+                        </Border.Effect>
+                        <StackPanel IsItemsHost=""True"" KeyboardNavigation.DirectionalNavigation=""Cycle""/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType=""{x:Type MenuItem}"">
+        <Setter Property=""Foreground"" Value=""{DynamicResource Theme.TextPrimary}""/>
+        <Setter Property=""Background"" Value=""Transparent""/>
+        <Setter Property=""FontSize"" Value=""12.5""/>
+        <Setter Property=""Padding"" Value=""10,6""/>
+        <Setter Property=""Cursor"" Value=""Hand""/>
+        <Setter Property=""SnapsToDevicePixels"" Value=""True""/>
+        <Setter Property=""FocusVisualStyle"" Value=""{x:Null}""/>
+        <Setter Property=""Template"">
+            <Setter.Value>
+                <ControlTemplate TargetType=""{x:Type MenuItem}"">
+                    <Border x:Name=""bd""
+                            Background=""{TemplateBinding Background}""
+                            CornerRadius=""6""
+                            Padding=""{TemplateBinding Padding}""
+                            MinWidth=""172""
+                            SnapsToDevicePixels=""True"">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width=""*""/>
+                                <ColumnDefinition Width=""Auto""/>
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter x:Name=""hdr""
+                                              Grid.Column=""0""
+                                              ContentSource=""Header""
+                                              RecognizesAccessKey=""True""
+                                              VerticalAlignment=""Center""/>
+                            <TextBlock x:Name=""gest""
+                                       Grid.Column=""1""
+                                       Text=""{TemplateBinding InputGestureText}""
+                                       FontFamily=""IBM Plex Mono, Cascadia Mono, Consolas, Courier New""
+                                       FontSize=""11""
+                                       Foreground=""{DynamicResource Theme.TextMuted}""
+                                       Margin=""18,0,0,0""
+                                       VerticalAlignment=""Center""/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property=""InputGestureText"" Value="""">
+                            <Setter TargetName=""gest"" Property=""Visibility"" Value=""Collapsed""/>
+                        </Trigger>
+                        <Trigger Property=""IsHighlighted"" Value=""True"">
+                            <Setter TargetName=""bd"" Property=""Background"" Value=""{DynamicResource Theme.AccentSoft}""/>
+                            <Setter Property=""Foreground"" Value=""{DynamicResource Theme.Accent}""/>
+                        </Trigger>
+                        <Trigger Property=""IsEnabled"" Value=""False"">
+                            <Setter TargetName=""bd"" Property=""Opacity"" Value=""0.42""/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType=""{x:Type Separator}"">
+        <Setter Property=""Height"" Value=""1""/>
+        <Setter Property=""Margin"" Value=""8,4""/>
+        <Setter Property=""Background"" Value=""{DynamicResource Theme.Border}""/>
+        <Setter Property=""Opacity"" Value=""0.65""/>
+        <Setter Property=""Template"">
+            <Setter.Value>
+                <ControlTemplate TargetType=""{x:Type Separator}"">
+                    <Border Height=""{TemplateBinding Height}""
+                            Background=""{TemplateBinding Background}""
+                            SnapsToDevicePixels=""True""/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key=""{x:Static MenuItem.SeparatorStyleKey}"" TargetType=""{x:Type Separator}"">
+        <Setter Property=""Height"" Value=""1""/>
+        <Setter Property=""Margin"" Value=""8,4""/>
+        <Setter Property=""Background"" Value=""{DynamicResource Theme.Border}""/>
+        <Setter Property=""Opacity"" Value=""0.65""/>
+        <Setter Property=""Template"">
+            <Setter.Value>
+                <ControlTemplate TargetType=""{x:Type Separator}"">
+                    <Border Height=""{TemplateBinding Height}""
+                            Background=""{TemplateBinding Background}""
+                            SnapsToDevicePixels=""True""/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>";
             return (ResourceDictionary)XamlReader.Parse(xaml);
         }
