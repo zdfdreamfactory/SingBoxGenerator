@@ -19,7 +19,7 @@
   - **节点池**：多协议订阅拉取与粘贴导入、自动清洗假节点、并发 TCP 握手测速、单节点拓扑自动折叠、实时策略组合成预览。
   - **规则台**：顶部一键场景预设（`Lite / Balanced / Full`）+ `5 层 RuleIR` 可视化编排/覆写 + 业务模块开关与 `S1` 自定义域名 + 右侧常驻 3 段式实时路由模拟器（支持调用本地 `sing-box.exe` 对已缓存 `.srs` 做真实二进制匹配）。
   - **环境舱**：DNS 引擎（`DoH / DoH3 / DoQ` 自动回退、`ECS`）、`RealIP / FakeIP` 切换、静态 Hosts、Tailscale 原生 Endpoint、可信 Wi-Fi 自动直连、外部控制面板 4 选卡（Zashboard / Metacubexd / SingDeck / Native API 等）。
-  - **发行室**：多平台编译矩阵（Windows / Android / iOS / Mihomo × `TUN / NoTUN` × `Lite / Balanced / Full`）、真实 `sing-box check` 校验日志、**QRS 动态喷泉码**扫码同步、局域网免管理员 HTTP 临时分享。
+  - **发行室**：多平台编译矩阵（sing-box & Mihomo 均按 **Windows / Android / iOS** 独立分平台 × `TUN / NoTUN` × `Lite / Balanced / Full`）、真实 `sing-box check` 校验日志、**QRS 动态喷泉码**扫码同步、局域网免管理员 HTTP 临时分享。
   - 默认采用 **Sage Slate（鼠尾草青）** 主题（配套 Google Stitch 风格定制应用图标），支持零重启热切至瑞士国际红、巴塞尔钴蓝、博朗灰橙、暗夜石板。
 - **全协议节点解析与反向分享**
   - 支持导入与导出 `VLESS`（含 Reality / flow / WS / gRPC / HTTPUpgrade）、`Trojan`、`Hysteria2`（含端口跳跃 `mport` 与 `salamander`）、`Hysteria`、`Shadowsocks`（含 SIP002 插件）、`VMess`、`TUIC`、`AnyTLS`、`Naive`、`SOCKS`、`HTTP(S)`、`WireGuard`。

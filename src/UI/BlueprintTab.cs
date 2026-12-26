@@ -164,11 +164,13 @@ namespace SingBoxMerger
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 2, 6, 2)
             });
-            _cmbPreviewTarget = new ComboBox { Width = 158, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 2, 6, 2) };
+            _cmbPreviewTarget = new ComboBox { Width = 178, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 2, 6, 2) };
             _cmbPreviewTarget.Items.Add("Windows (sing-box)");
             _cmbPreviewTarget.Items.Add("Android (sing-box)");
             _cmbPreviewTarget.Items.Add("iOS (sing-box)");
-            _cmbPreviewTarget.Items.Add("Mihomo (YAML)");
+            _cmbPreviewTarget.Items.Add("Mihomo Windows (YAML)");
+            _cmbPreviewTarget.Items.Add("Mihomo Android (YAML)");
+            _cmbPreviewTarget.Items.Add("Mihomo iOS (YAML)");
             _cmbPreviewTarget.SelectedIndex = 0;
             _cmbPreviewTarget.SelectionChanged += (s, e) => RefreshBlueprint();
             topBar.Children.Add(_cmbPreviewTarget);
@@ -377,7 +379,9 @@ namespace SingBoxMerger
             {
                 case 1: plat = PlatformTarget.Android; break;
                 case 2: plat = PlatformTarget.iOS; break;
-                case 3: isMihomo = true; break;
+                case 3: plat = PlatformTarget.Windows; isMihomo = true; break;
+                case 4: plat = PlatformTarget.Android; isMihomo = true; break;
+                case 5: plat = PlatformTarget.iOS; isMihomo = true; break;
                 default: plat = PlatformTarget.Windows; break;
             }
             bool tun = _chkPreviewTun.IsChecked == true;
@@ -393,8 +397,8 @@ namespace SingBoxMerger
             else if (_getSelectedTargets != null)
             {
                 var targets = _getSelectedTargets();
-                var matched = targets.FirstOrDefault(t => t.IsMihomo == isMihomo && (isMihomo || t.Platform == plat) && t.EnableTun == tun)
-                              ?? targets.FirstOrDefault(t => t.IsMihomo == isMihomo && (isMihomo || t.Platform == plat));
+                var matched = targets.FirstOrDefault(t => t.IsMihomo == isMihomo && t.Platform == plat && t.EnableTun == tun)
+                              ?? targets.FirstOrDefault(t => t.IsMihomo == isMihomo && t.Platform == plat);
                 if (matched != null)
                 {
                     opts = opts.Clone();

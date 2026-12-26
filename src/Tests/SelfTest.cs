@@ -361,9 +361,9 @@ namespace SingBoxMerger
                     if (SingBoxCompiler.GetOutputFileName(PlatformTarget.Android, true, RoutingMode.WhitelistProxy, RuleProfileTier.Balanced) != "Android-TUN-Balanced-Whitelist.json" ||
                         SingBoxCompiler.GetOutputFileName(PlatformTarget.Android, true, RoutingMode.BlacklistDirect, RuleProfileTier.Full) != "Android-TUN-Full-Blacklist.json" ||
                         SingBoxCompiler.GetOutputFileName(PlatformTarget.iOS, true, RoutingMode.WhitelistProxy, RuleProfileTier.Lite) != "iOS-TUN-Lite-Whitelist.json" ||
-                        MihomoCompiler.GetOutputFileName(true, RoutingMode.WhitelistProxy, RuleProfileTier.Balanced) != "Mihomo-TUN-Balanced-Whitelist.yaml" ||
-                        MihomoCompiler.GetOutputFileName(false, RoutingMode.BlacklistDirect, RuleProfileTier.Lite) != "Mihomo-NoTUN-Lite-Blacklist.yaml" ||
-                        MihomoCompiler.GetOutputFileName(true, RoutingMode.WhitelistProxy, RuleProfileTier.Full) != "Mihomo-TUN-Full-Whitelist.yaml")
+                        MihomoCompiler.GetOutputFileName(true, RoutingMode.WhitelistProxy, RuleProfileTier.Balanced) != "Mihomo-Windows-TUN-Balanced-Whitelist.yaml" ||
+                        MihomoCompiler.GetOutputFileName(false, RoutingMode.BlacklistDirect, RuleProfileTier.Lite) != "Mihomo-Windows-NoTUN-Lite-Blacklist.yaml" ||
+                        MihomoCompiler.GetOutputFileName(true, RoutingMode.WhitelistProxy, RuleProfileTier.Full) != "Mihomo-Windows-TUN-Full-Whitelist.yaml")
                         return Fail(logPath, log, 72, "OUTPUT FILENAME TIER/MODE SUFFIX MISMATCH");
 
                     // (b) Blacklist + FakeIP 下 Mihomo 必须使用 fake-ip-filter-mode: whitelist
@@ -1035,8 +1035,8 @@ namespace SingBoxMerger
                         !mTun.Contains("DST-PORT,853,REJECT") ||
                         !mTun.Contains("DOMAIN-SUFFIX,ad.bad.test,REJECT") ||
                         !mTun.Contains("DOMAIN-SUFFIX,paypal.com,Finance") ||
-                        !mTun.Contains("find-process-mode: \"off\"") ||
-                        mTun.Contains(".exe") ||
+                        !mTun.Contains("find-process-mode: strict") ||
+                        !mTun.Contains("PROCESS-NAME,WeChat.exe,DIRECT") ||
                         !mTun.Contains("secret:") ||
                         !mTun.Contains("IP-CIDR,169.254.0.0/16,DIRECT,no-resolve") ||
                         !mTun.Contains("IP-CIDR6,::1/128,DIRECT,no-resolve") ||

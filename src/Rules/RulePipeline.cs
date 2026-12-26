@@ -96,7 +96,7 @@ namespace SingBoxMerger
 
             bool useMediaAndTg = opts.EnableMediaAndTelegram && tier >= RuleProfileTier.Balanced;
             bool useGameAndSteam = opts.EnableGameAndSteam && tier >= RuleProfileTier.Full;
-            bool useExtraCnDirect = opts.EnableExtraCnDirectRuleSet && tier >= RuleProfileTier.Full && (isMihomo || platform != PlatformTarget.iOS);
+            bool useExtraCnDirect = opts.EnableExtraCnDirectRuleSet && tier >= RuleProfileTier.Full && platform != PlatformTarget.iOS;
             bool isBlacklist = opts.Routing == RoutingMode.BlacklistDirect;
             string finalTarget = isBlacklist ? "Direct" : "Proxy";
             // 单节点折叠 + 白名单 + 非 FakeIP 时无需加载庞大的 GeoSite-NonCN（直接走 Final=Proxy）
@@ -273,7 +273,7 @@ namespace SingBoxMerger
             }
 
             // ==================== S2 自洽拦截（DoT / Private Relay / QUIC 降级 / 广告拦截内置 logical invert 白名单） ====================
-            if (opts.EnableAntiQuicAndDot && (isMihomo || platform != PlatformTarget.Android))
+            if (opts.EnableAntiQuicAndDot && platform != PlatformTarget.Android)
             {
                 rules.Add(new RuleSpec
                 {
@@ -288,7 +288,7 @@ namespace SingBoxMerger
                 });
             }
 
-            if (opts.EnableIosEnhancements && (isMihomo || platform == PlatformTarget.iOS))
+            if (opts.EnableIosEnhancements && platform == PlatformTarget.iOS)
             {
                 rules.Add(new RuleSpec
                 {
@@ -385,20 +385,23 @@ namespace SingBoxMerger
 
             // ==================== S3 精细业务（平台特例 -> 国区大流量例外 -> 海外核心组 -> 厂商国区 -> 游戏 -> 测速） ====================
 
-            // 3.1 平台特例（严格隔离：Windows 进程绝不污染跨平台 Mihomo）
-            if (opts.EnableWindowsEnhancements && !isMihomo && platform == PlatformTarget.Windows)
+            // 3.1 平台特例（按 platform 严格隔离，sing-box 与 Mihomo 共享同一套分平台规则）
+            if (opts.EnableWindowsEnhancements && platform == PlatformTarget.Windows)
             {
-                rules.Add(new RuleSpec
+                if (!isMihomo)
                 {
-                    Id = "S3-win-bittorrent",
-                    Layer = RuleLayer.S3_Service,
-                    Summary = "BitTorrent 协议直连防封",
-                    Scope = RuleScope.Windows,
-                    Action = RuleAction.Route,
-                    Target = "Direct",
-                    Protocol = "bittorrent",
-                    DnsPolicy = DnsPolicy.Skip
-                });
+                    rules.Add(new RuleSpec
+                    {
+                        Id = "S3-win-bittorrent",
+                        Layer = RuleLayer.S3_Service,
+                        Summary = "BitTorrent 协议直连防封",
+                        Scope = RuleScope.Windows,
+                        Action = RuleAction.Route,
+                        Target = "Direct",
+                        Protocol = "bittorrent",
+                        DnsPolicy = DnsPolicy.Skip
+                    });
+                }
                 rules.Add(new RuleSpec
                 {
                     Id = "S3-win-processes",
@@ -425,7 +428,7 @@ namespace SingBoxMerger
                 });
             }
 
-            if (opts.EnableIosEnhancements && (isMihomo || platform == PlatformTarget.iOS))
+            if (opts.EnableIosEnhancements && platform == PlatformTarget.iOS)
             {
                 if (opts.EnableAiGroup || singleNodeFold)
                 {
@@ -474,7 +477,7 @@ namespace SingBoxMerger
                 }
             }
 
-            if (opts.EnableAndroidEnhancements && (isMihomo || platform == PlatformTarget.Android))
+            if (opts.EnableAndroidEnhancements && platform == PlatformTarget.Android)
             {
                 rules.Add(new RuleSpec
                 {
@@ -574,7 +577,7 @@ namespace SingBoxMerger
                 if (opts.EnableAiGroup)
                 {
                     var aiSets = new List<string> { "GeoSite-AI" };
-                    if (!isMihomo && platform == PlatformTarget.iOS && opts.EnableIosEnhancements)
+                    if (platform == PlatformTarget.iOS && opts.EnableIosEnhancements)
                         aiSets.Add("GeoSite-Apple-Intelligence");
 
                     rules.Add(new RuleSpec

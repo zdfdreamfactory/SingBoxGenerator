@@ -295,12 +295,12 @@ namespace SingBoxMerger
                     }
                     else
                     {
-                        string fileName = MihomoCompiler.GetOutputFileName(target.EnableTun, tOpts.Routing, target.Tier);
+                        string fileName = MihomoCompiler.GetOutputFileName(target.Platform, target.EnableTun, tOpts.Routing, target.Tier);
                         string outPath = Path.Combine(outDir, fileName);
                         try
                         {
                             int injected, skipped;
-                            string yaml = MihomoCompiler.Generate(target.EnableTun, selectedNodes, tOpts, out injected, out skipped);
+                            string yaml = MihomoCompiler.Generate(target.Platform, target.EnableTun, selectedNodes, tOpts, out injected, out skipped);
                             NodeParser.WriteTextAtomic(outPath, yaml);
                             producedPaths.Add(outPath);
                             generated++;

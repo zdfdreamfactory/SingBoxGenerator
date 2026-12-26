@@ -168,7 +168,7 @@ namespace SingBoxMerger
             rows.Children.Add(CreateMatrixRow("WINDOWS", UiTheme.TextPrimary, new[] { "win-tun-balanced", "win-notun-balanced", "win-tun-lite", "win-tun-full", "win-notun-full" }, true));
             rows.Children.Add(CreateMatrixRow("ANDROID", UiTheme.TextPrimary, new[] { "android-tun-balanced", "android-tun-lite", "android-tun-full", "android-notun-balanced" }, true));
             rows.Children.Add(CreateMatrixRow("IOS", UiTheme.TextPrimary, new[] { "ios-tun-lite", "ios-tun-balanced", "ios-tun-full" }, true));
-            rows.Children.Add(CreateMatrixRow("MIHOMO", UiTheme.Accent, new[] { "mihomo-tun-balanced", "mihomo-notun-balanced", "mihomo-tun-full" }, false));
+            rows.Children.Add(CreateMatrixRow("MIHOMO", UiTheme.Accent, new[] { "mihomo-win-tun-balanced", "mihomo-win-notun-balanced", "mihomo-win-tun-full", "mihomo-android-tun-balanced", "mihomo-android-tun-lite", "mihomo-ios-tun-lite" }, false));
             stack.Children.Add(rows);
 
             var previewBorder = new Border
@@ -828,7 +828,7 @@ namespace SingBoxMerger
                     keys = new List<string> { "win-tun-lite", "android-tun-lite", "ios-tun-lite" };
                     break;
                 case PresetKind.GeekFine:
-                    keys = new List<string> { "win-tun-full", "win-notun-full", "android-tun-full", "ios-tun-lite", "ios-tun-balanced", "mihomo-tun-full" };
+                    keys = new List<string> { "win-tun-full", "win-notun-full", "android-tun-full", "ios-tun-lite", "ios-tun-balanced", "mihomo-win-tun-full", "mihomo-android-tun-balanced", "mihomo-ios-tun-lite" };
                     break;
                 default:
                     keys = AppSettings.GetRecommendedTargets();
@@ -870,7 +870,7 @@ namespace SingBoxMerger
             foreach (var t in targets)
             {
                 names.Add(t.IsMihomo
-                    ? MihomoCompiler.GetOutputFileName(t.EnableTun, rm, t.Tier)
+                    ? MihomoCompiler.GetOutputFileName(t.Platform, t.EnableTun, rm, t.Tier)
                     : SingBoxCompiler.GetOutputFileName(t.Platform, t.EnableTun, rm, t.Tier));
             }
             _lblOutputPreview.Text = string.Format("OUTPUT ({0}):  {1}", names.Count, string.Join("  ·  ", names.ToArray()));

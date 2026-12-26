@@ -32,18 +32,27 @@ namespace SingBoxMerger
             new OutputTargetSpec { Key = "ios-tun-lite", Label = "TUN · Lite (推荐防 OOM)", ToolTip = "iOS 推荐默认：34KB cn-lite，安全避开 50MB 内存上限", Platform = PlatformTarget.iOS, IsMihomo = false, EnableTun = true, Tier = RuleProfileTier.Lite },
             new OutputTargetSpec { Key = "ios-tun-balanced", Label = "TUN · Balanced", ToolTip = "iOS 均衡档（单节点自动折叠约 32~40MB 可用；多节点慎用防 OOM）", Platform = PlatformTarget.iOS, IsMihomo = false, EnableTun = true, Tier = RuleProfileTier.Balanced },
             new OutputTargetSpec { Key = "ios-tun-full", Label = "TUN · Full", ToolTip = "iOS 全能档（高内存占用，仅建议测试）", Platform = PlatformTarget.iOS, IsMihomo = false, EnableTun = true, Tier = RuleProfileTier.Full },
-            // Mihomo
-            new OutputTargetSpec { Key = "mihomo-tun-balanced", Label = "TUN · Balanced", ToolTip = "Mihomo TUN 均衡档（YAML）", Platform = PlatformTarget.Windows, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Balanced },
-            new OutputTargetSpec { Key = "mihomo-notun-balanced", Label = "NoTUN · Balanced", ToolTip = "Mihomo 混合代理均衡档（YAML）", Platform = PlatformTarget.Windows, IsMihomo = true, EnableTun = false, Tier = RuleProfileTier.Balanced },
-            new OutputTargetSpec { Key = "mihomo-tun-full", Label = "TUN · Full", ToolTip = "Mihomo TUN 全能档（YAML）", Platform = PlatformTarget.Windows, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Full }
+            // Mihomo (按平台独立分流，与 sing-box 一一对应)
+            new OutputTargetSpec { Key = "mihomo-win-tun-balanced", Label = "Win · TUN · Balanced", ToolTip = "Mihomo Windows TUN 均衡档（含国内软件进程直连）", Platform = PlatformTarget.Windows, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Balanced },
+            new OutputTargetSpec { Key = "mihomo-win-notun-balanced", Label = "Win · NoTUN · Balanced", ToolTip = "Mihomo Windows 混合代理均衡档（YAML）", Platform = PlatformTarget.Windows, IsMihomo = true, EnableTun = false, Tier = RuleProfileTier.Balanced },
+            new OutputTargetSpec { Key = "mihomo-win-tun-full", Label = "Win · TUN · Full", ToolTip = "Mihomo Windows TUN 全能档（含游戏/测速）", Platform = PlatformTarget.Windows, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Full },
+            new OutputTargetSpec { Key = "mihomo-android-tun-balanced", Label = "Android · TUN · Balanced", ToolTip = "Mihomo Android TUN 均衡档（含 exclude-package / FCM RealIP）", Platform = PlatformTarget.Android, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Balanced },
+            new OutputTargetSpec { Key = "mihomo-android-tun-lite", Label = "Android · TUN · Lite", ToolTip = "Mihomo Android TUN 精简档（省内存）", Platform = PlatformTarget.Android, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Lite },
+            new OutputTargetSpec { Key = "mihomo-ios-tun-lite", Label = "iOS · TUN · Lite", ToolTip = "Mihomo iOS TUN 精简档（cn-lite 防 OOM / Apple Intelligence）", Platform = PlatformTarget.iOS, IsMihomo = true, EnableTun = true, Tier = RuleProfileTier.Lite }
         };
 
         public static OutputTargetSpec FindByKey(string key)
         {
             if (string.IsNullOrEmpty(key)) return null;
+            // 兼容旧版未分平台的 Mihomo 目标键
+            string norm = key.Trim();
+            if (string.Equals(norm, "mihomo-tun-balanced", StringComparison.OrdinalIgnoreCase)) norm = "mihomo-win-tun-balanced";
+            else if (string.Equals(norm, "mihomo-notun-balanced", StringComparison.OrdinalIgnoreCase)) norm = "mihomo-win-notun-balanced";
+            else if (string.Equals(norm, "mihomo-tun-full", StringComparison.OrdinalIgnoreCase)) norm = "mihomo-win-tun-full";
+
             for (int i = 0; i < Catalog.Length; i++)
             {
-                if (string.Equals(Catalog[i].Key, key, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(Catalog[i].Key, norm, StringComparison.OrdinalIgnoreCase))
                     return Catalog[i];
             }
             return null;
@@ -98,7 +107,7 @@ namespace SingBoxMerger
                 "win-notun-balanced",
                 "android-tun-balanced",
                 "ios-tun-lite",
-                "mihomo-tun-balanced"
+                "mihomo-win-tun-balanced"
             };
         }
 
@@ -132,8 +141,8 @@ namespace SingBoxMerger
             }
             if (s.GenMihomo)
             {
-                if (s.GenTun) addIfValid(defTier == "lite" ? "mihomo-tun-balanced" : ("mihomo-tun-" + defTier));
-                if (s.GenNoTun) addIfValid("mihomo-notun-balanced");
+                if (s.GenTun) addIfValid(defTier == "lite" ? "mihomo-win-tun-balanced" : ("mihomo-win-tun-" + defTier));
+                if (s.GenNoTun) addIfValid("mihomo-win-notun-balanced");
             }
             if (list.Count == 0) return GetRecommendedTargets();
             return list;

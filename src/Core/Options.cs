@@ -262,7 +262,6 @@ namespace SingBoxMerger
         /// </summary>
         public RuleProfileTier GetEffectiveProfile(PlatformTarget platform, bool isMihomo)
         {
-            if (isMihomo) return DefaultProfile;
             if (platform == PlatformTarget.iOS) return IosProfile;
             return DefaultProfile;
         }

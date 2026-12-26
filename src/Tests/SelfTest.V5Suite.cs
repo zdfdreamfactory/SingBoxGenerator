@@ -346,12 +346,13 @@ namespace SingBoxMerger
                         return Fail(logPath, log, 198, "V545 R3 WIN CHECK FAILED/WARNED: " + r3Out);
                 }
 
-                // (3) Mihomo: 禁用/改目标 S3-guard-direct 不可被复活; CustomHosts 私网域直连; DoT 853 + Private Relay; QUIC 先于 s.youtube.com
-                var r3MhYaml = MihomoCompiler.Generate(true, nodes, r3Opts, out r3Inj, out r3Skip);
+                // (3) Mihomo: 禁用/改目标 S3-guard-direct 不可被复活; CustomHosts 私网域直连; Win DoT 853; iOS Private Relay; QUIC 先于 s.youtube.com
+                var r3MhYaml = MihomoCompiler.Generate(PlatformTarget.Windows, true, nodes, r3Opts, out r3Inj, out r3Skip);
+                var r3MhIosYaml = MihomoCompiler.Generate(PlatformTarget.iOS, true, nodes, r3Opts, out r3Inj, out r3Skip);
                 if (!r3MhYaml.Contains("DOMAIN,nas.custom.org,DIRECT"))
                     return Fail(logPath, log, 199, "MIHOMO PRIVATE CUSTOM HOST MUST EMIT DIRECT RULE");
-                if (!r3MhYaml.Contains("DST-PORT,853,REJECT") || !r3MhYaml.Contains("DOMAIN,mask.icloud.com,REJECT"))
-                    return Fail(logPath, log, 200, "MIHOMO MISSING DOT-853 OR ICLOUD PRIVATE RELAY REJECT");
+                if (!r3MhYaml.Contains("DST-PORT,853,REJECT") || !r3MhIosYaml.Contains("DOMAIN,mask.icloud.com,REJECT"))
+                    return Fail(logPath, log, 200, "MIHOMO MISSING WIN DOT-853 OR IOS ICLOUD PRIVATE RELAY REJECT");
                 if (r3MhYaml.Contains("DOMAIN-SUFFIX,home.arpa,DIRECT"))
                     return Fail(logPath, log, 201, "MIHOMO DEAD RULE HOME.ARPA STILL PRESENT");
                 int mhQuicIdx = r3MhYaml.IndexOf("AND,((NETWORK,UDP),(DST-PORT,443),(RULE-SET,GeoSite-YouTube)),REJECT", StringComparison.Ordinal);
@@ -622,6 +623,38 @@ namespace SingBoxMerger
                         return Fail(logPath, log, 233, "V600 SING-BOX CHECK FAILED: " + cOut);
                 }
                 log.AppendLine("v600_httpdns_spotify_refactor_ok: modular_split + httpdns_toggle + spotify_media + persist + check=OK");
+
+                // v6.1.0 Mihomo 分平台独立编译回归断言（Windows / Android / iOS）
+                var v61Opts = new GeneratorOptions();
+                PresetManager.ApplyPreset(v61Opts, PresetKind.BalancedAll);
+                int pInj, pSkip;
+                string mhWin = MihomoCompiler.Generate(PlatformTarget.Windows, true, nodes, v61Opts, out pInj, out pSkip);
+                string mhAnd = MihomoCompiler.Generate(PlatformTarget.Android, true, nodes, v61Opts, out pInj, out pSkip);
+                string mhIos = MihomoCompiler.Generate(PlatformTarget.iOS, true, nodes, v61Opts, out pInj, out pSkip);
+
+                if (!mhWin.Contains("PROCESS-NAME,WeChat.exe,DIRECT") || !mhWin.Contains("find-process-mode: strict") ||
+                    !mhWin.Contains("DST-PORT,853,REJECT") || mhWin.Contains("mask.icloud.com") || mhWin.Contains("mtalk.google.com"))
+                {
+                    return Fail(logPath, log, 234, "V610 MIHOMO WINDOWS ISOLATION FAILED");
+                }
+                if (!mhAnd.Contains("services.googleapis.cn") || !mhAnd.Contains("mtalk.google.com") ||
+                    !mhAnd.Contains("exclude-package:") || !mhAnd.Contains("find-process-mode: \"off\"") ||
+                    mhAnd.Contains("WeChat.exe") || mhAnd.Contains("DST-PORT,853,REJECT") || mhAnd.Contains("mask.icloud.com"))
+                {
+                    return Fail(logPath, log, 235, "V610 MIHOMO ANDROID ISOLATION FAILED");
+                }
+                if (!mhIos.Contains("mask.icloud.com") || !mhIos.Contains("doh.dns.apple.com") ||
+                    !mhIos.Contains("gspe1-ssl.ls.apple.com") || !mhIos.Contains("cn-lite") ||
+                    !mhIos.Contains("find-process-mode: \"off\"") || mhIos.Contains("WeChat.exe") || mhIos.Contains("mtalk.google.com"))
+                {
+                    return Fail(logPath, log, 236, "V610 MIHOMO IOS ISOLATION FAILED");
+                }
+                var legSpec = OutputTargetSpec.FindByKey("mihomo-tun-balanced");
+                if (legSpec == null || legSpec.Key != "mihomo-win-tun-balanced")
+                    return Fail(logPath, log, 237, "V610 LEGACY MIHOMO TARGET KEY MIGRATION FAILED");
+                if (!MihomoCompiler.GetOutputFileName(PlatformTarget.Android, true, RoutingMode.WhitelistProxy, RuleProfileTier.Balanced).Contains("Mihomo-Android-TUN-Balanced"))
+                    return Fail(logPath, log, 238, "V610 MIHOMO PLATFORM FILENAME FAILED");
+                log.AppendLine("v610_mihomo_per_platform_ok: win_proc + android_pkg_fcm + ios_lite_apple + legacy_key_compat=OK");
 
             return 0;
         }
